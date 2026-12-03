@@ -62,10 +62,11 @@ export default function CommunityPartners() {
         {hasPartners ? (
           <div className="marquee-paused mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
             <div className="animate-marquee flex w-max items-center gap-3">
-              {partners.map((partner, index) => (
+              {[...partners, ...partners].map((partner, index) => (
                 <div
                   key={`${partner.name}-${index}`}
                   title={partner.name}
+                  aria-hidden={index >= partners.length || undefined}
                   className="flex shrink-0 flex-col items-center gap-2"
                 >
                   {partner.imageSrc ? (
