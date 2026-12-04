@@ -53,9 +53,12 @@ export const siteConfig: Metadata = {
     site: "@ReactKolkata",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/media-kit/react-kolkata-social-profile.png", type: "image/png" },
+    ],
     shortcut: "/favicon.ico",
-    apple: "/favicon.ico",
+    apple: "/media-kit/react-kolkata-social-profile.png",
   },
 };
 
