@@ -29,38 +29,49 @@ type RootLayoutProps = Readonly<{
   params: Promise<{ locale: string }>;
 }>;
 
-const organizationJsonLd = {
+const siteJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "React Kolkata",
-  alternateName: "ReactJS Kolkata",
-  url: "https://reactkolkata.com",
-  logo: "https://reactkolkata.com/images/react_kolkata_logo.svg",
-  description:
-    "A modern hub for React developers in Kolkata. Join our meetups, talks, and workshops to grow your skills and network with the community.",
-  email: "reactkolkata@gmail.com",
-  sameAs: [
-    "https://x.com/reactkolkata",
-    "https://github.com/reactplay/react-kolkata",
-    "https://www.linkedin.com/showcase/react-kolkata",
-    "https://www.youtube.com/@ReactPlayIO",
-    "https://www.instagram.com/reactkolkata",
-  ],
-  location: {
-    "@type": "Place",
-    name: "Kolkata, West Bengal",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Kolkata",
-      addressRegion: "West Bengal",
-      addressCountry: "IN",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://reactkolkata.com/#organization",
+      name: "React Kolkata",
+      alternateName: "ReactJS Kolkata",
+      url: "https://reactkolkata.com",
+      logo: "https://reactkolkata.com/images/react_kolkata_logo.svg",
+      description:
+        "A modern hub for React developers in Kolkata. Join our meetups, talks, and workshops to grow your skills and network with the community.",
+      email: "reactkolkata@gmail.com",
+      sameAs: [
+        "https://x.com/reactkolkata",
+        "https://github.com/reactplay/react-kolkata",
+        "https://www.linkedin.com/showcase/react-kolkata",
+        "https://www.youtube.com/@ReactPlayIO",
+        "https://www.instagram.com/reactkolkata",
+      ],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Kolkata",
+        addressRegion: "West Bengal",
+        addressCountry: "IN",
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        email: "reactkolkata@gmail.com",
+        contactType: "Community Support",
+      },
     },
-  },
-  contactPoint: {
-    "@type": "ContactPoint",
-    email: "reactkolkata@gmail.com",
-    contactType: "Community Support",
-  },
+    {
+      "@type": "WebSite",
+      "@id": "https://reactkolkata.com/#website",
+      url: "https://reactkolkata.com",
+      name: "React Kolkata",
+      alternateName: "ReactJS Kolkata",
+      publisher: {
+        "@id": "https://reactkolkata.com/#organization",
+      },
+    },
+  ],
 };
 
 export default async function RootLayout({ children, params }: RootLayoutProps) {
@@ -93,7 +104,7 @@ export default async function RootLayout({ children, params }: RootLayoutProps) 
           id="organization-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: JSON.stringify(siteJsonLd),
           }}
         />
       </body>

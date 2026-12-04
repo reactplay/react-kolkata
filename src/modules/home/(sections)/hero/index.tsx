@@ -34,7 +34,7 @@ const HeroSection = () => {
             src="/images/header.webp"
             alt=""
             fill
-            sizes="100vw"
+            sizes="(min-width: 640px) 100vw, 1px"
             priority
             className="object-cover object-[50%_100%]"
           />
@@ -134,7 +134,7 @@ const HeroSection = () => {
             src="/images/header.webp"
             alt=""
             fill
-            sizes="100vw"
+            sizes="(max-width: 639px) calc(100vw - 32px), 1px"
             priority
             className="object-cover object-[50%_100%]"
           />

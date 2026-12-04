@@ -1,11 +1,62 @@
 import { Metadata } from "next";
 import Script from "next/script";
+  import { Event, EVENT_TYPES } from "@/types/event";
 import { getTranslations } from "next-intl/server";
 
 import { getLocalizedPath } from "@/config/i18n/navigation";
 import { events } from "@/base/data/dummy";
 
 import EventsPageClient from "./events-page-client";
+
+const SITE_URL = "https://reactkolkata.com";
+const DEFAULT_EVENT_IMAGE = `${SITE_URL}/images/header.webp`;
+const RASTER_IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|avif)(?:$|\?)/i;
+
+function resolveEventImageUrl(image?: string): string {
+  if (!image || !RASTER_IMAGE_EXT_RE.test(image)) {
+    return DEFAULT_EVENT_IMAGE;
+  }
+  return image.startsWith("http")
+    ? image
+    : `${SITE_URL}${image.startsWith("/") ? image : `/${image}`}`;
+}
+
+function buildEventLocation(event: Event) {
+  const placeLocation = {
+    "@type": "Place",
+    name: event.venue,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Kolkata",
+      addressRegion: "West Bengal",
+      addressCountry: "IN",
+    },
+  };
+
+  const virtualLocation = {
+    "@type": "VirtualLocation",
+    url: event.registrationUrl || `${SITE_URL}/events`,
+  };
+
+  if (event.type === EVENT_TYPES.ONLINE) {
+    return {
+      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+      location: virtualLocation,
+    };
+  }
+
+  if (event.type === EVENT_TYPES.HYBRID) {
+    return {
+      eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+      location: [placeLocation, virtualLocation],
+    };
+  }
+
+  return {
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: placeLocation,
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -47,39 +98,46 @@ export async function generateMetadata({
 }
 
 export default function EventsPage() {
-  const eventSchemas = events.map((event) => ({
+  const eventSchemaGraph = {
     "@context": "https://schema.org",
-    "@type": "Event",
-    name: event.title,
-    description: event.description,
-    startDate: event.startDateTime,
-    endDate: event.endDateTime,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    eventStatus: "https://schema.org/EventScheduled",
-    location: {
-      "@type": "Place",
-      name: event.venue,
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Kolkata",
-        addressRegion: "West Bengal",
-        addressCountry: "IN",
-      },
-    },
-    image: [event.image],
-    organizer: {
-      "@type": "Organization",
-      name: "React Kolkata",
-      url: "https://reactkolkata.com",
-    },
-  }));
+    "@graph": events.map((event) => {
+      const eventUrl = event.registrationUrl || `${SITE_URL}/events`;
+      const { eventAttendanceMode, location } = buildEventLocation(event);
+
+      return {
+        "@type": "Event",
+        name: event.title,
+        description: event.description,
+        url: eventUrl,
+        startDate: event.startDateTime,
+        endDate: event.endDateTime,
+        eventAttendanceMode,
+        eventStatus: "https://schema.org/EventScheduled",
+        location,
+        image: [resolveEventImageUrl(event.image)],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          url: eventUrl,
+        },
+        organizer: {
+          "@type": "Organization",
+          "@id": `${SITE_URL}/#organization`,
+          name: "React Kolkata",
+          url: SITE_URL,
+        },
+      };
+    }),
+  };
 
   return (
     <>
       <Script
         id="event-schema"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchemas) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchemaGraph) }}
       />
       <EventsPageClient events={events} />
     </>
