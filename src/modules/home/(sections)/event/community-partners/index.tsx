@@ -70,7 +70,7 @@ export default function CommunityPartners() {
                   className="flex shrink-0 flex-col items-center gap-2"
                 >
                   {partner.imageSrc ? (
-                    <span className="relative block h-12 w-52 sm:h-14 sm:w-64">
+                    <span className="relative block h-20 w-72 sm:h-24 sm:w-96">
                       <Image
                         src={partner.imageSrc}
                         alt={partner.name}
